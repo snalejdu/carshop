@@ -3,7 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Car;
+use App\Models\Customer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\NewcarproductEmail;
 
 class CarController extends Controller
 {
@@ -43,9 +46,19 @@ class CarController extends Controller
             'status' => 'required|in:available,sold,pending',
         ]);
 
-        Car::create($validated);
+        // Save to database
+        $car = Car::create($validated);
 
-        return redirect()->route('cars.index')->with('success', 'Car added successfully!');
+        // Get gmail customers
+        $customers = Customer::where('email', 'like', '%@gmail.com')->get();
+
+        // Send new car email to all gmail customers
+        foreach ($customers as $customer) {
+            Mail::to($customer->email)
+                ->send(new NewcarproductEmail($car));
+        }
+
+        return redirect()->route('cars.index')->with('success', 'Car added and emails sent successfully!');
     }
 
     /**

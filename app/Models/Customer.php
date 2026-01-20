@@ -20,4 +20,6 @@ class Customer extends Model
         'zip_code',
         'notes',
     ];
+
+
 }

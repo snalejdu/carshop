@@ -28,4 +28,6 @@ class Car extends Model
         'mileage' => 'integer',
         'year' => 'integer',
     ];
+
+
 }
